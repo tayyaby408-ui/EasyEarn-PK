@@ -1,0 +1,35 @@
+name: Build EasyEarn PK APK
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: android-actions/setup-android@v3
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Extract files
+        run: |
+          unzip -o EasyEarnPK_GitHub_Upload_Bundle.zip -d bundle
+          unzip -o bundle/EasyEarnPK_AndroidStudio_Project.zip -d .
+
+      - name: Build APK
+        working-directory: EasyEarnPK_AndroidStudio
+        run: gradle assembleDebug
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: EasyEarnPK-APK
+          path: EasyEarnPK_AndroidStudio/app/build/outputs/apk/debug/app-debug.apk
